@@ -45,6 +45,29 @@ div.copyright a {
   color: var(--copyright-color);
 }
 
+// 글자처럼 보이지만 실제로는 투명한 <select> 가 위에 덮여 있어, 누르면 기본 드롭다운이 열린다
+div.copyright .lang-picker {
+  position: relative;
+  display: inline-block;
+  text-decoration: underline;
+  cursor: pointer;
+
+  select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    font-size: 16px; // iOS 가 확대하지 않도록
+  }
+
+  &:focus-within {
+    outline: 1px solid var(--copyright-color);
+    outline-offset: 2px;
+  }
+}
+
 .icon {
   background: currentColor;
   mask-repeat: no-repeat;
