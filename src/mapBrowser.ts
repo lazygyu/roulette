@@ -17,7 +17,7 @@ import {
   getUpdatableMapIds,
   MAX_DOWNLOADED_MAPS,
 } from './communityMaps';
-import { translate } from './localization';
+import { bindTranslation, translate } from './localization';
 
 export interface MapBrowserOptions {
   /** 맵 API 서버. 샵 페이지 링크도 같은 주소다 */
@@ -78,14 +78,15 @@ export function createMapBrowser({ apiBase, getSelectedId, install, use, remove 
   function build() {
     const d = el('dialog', 'map-browser');
     dialog = d;
-    d.setAttribute('aria-label', translate('Map Share'));
+    bindTranslation(d, 'Map Share', 'aria-label');
     const panel = el('div', 'mb-panel');
 
     const header = el('div', 'mb-header');
-    const title = el('h2', 'mb-title', translate('Map Share'));
+    const title = el('h2', 'mb-title');
+    bindTranslation(title, 'Map Share');
     const close = el('button', 'mb-close', '✕');
     close.type = 'button';
-    close.title = translate('Close');
+    bindTranslation(close, 'Close', 'title');
     close.addEventListener('click', () => d.close());
     header.append(title, close);
 
@@ -104,7 +105,7 @@ export function createMapBrowser({ apiBase, getSelectedId, install, use, remove 
     searchInput = el('input', 'mb-search');
     searchInput.type = 'search';
     searchInput.maxLength = 50;
-    searchInput.placeholder = translate('Search by title or author');
+    bindTranslation(searchInput, 'Search by title or author', 'placeholder');
     searchInput.addEventListener('input', () => {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => {
@@ -117,7 +118,8 @@ export function createMapBrowser({ apiBase, getSelectedId, install, use, remove 
 
     list = el('div', 'mb-list');
     status = el('div', 'mb-status');
-    moreButton = el('button', 'mb-more', translate('Load more'));
+    moreButton = el('button', 'mb-more');
+    bindTranslation(moreButton, 'Load more');
     moreButton.type = 'button';
     moreButton.addEventListener('click', () => void loadPage(page + 1));
 
@@ -125,9 +127,11 @@ export function createMapBrowser({ apiBase, getSelectedId, install, use, remove 
     body.append(list, status, moreButton);
 
     const footer = el('div', 'mb-footer');
-    const shopLink = el('a', undefined, translate('View on Map Share'));
+    const shopLink = el('a');
+    bindTranslation(shopLink, 'View on Map Share');
     shopLink.href = `${apiBase}/maps`;
-    const editorLink = el('a', undefined, translate('Make a map'));
+    const editorLink = el('a');
+    bindTranslation(editorLink, 'Make a map');
     editorLink.href = `${apiBase}/map-editor`;
     for (const a of [shopLink, editorLink]) {
       a.target = '_blank';
@@ -281,7 +285,11 @@ export function createMapBrowser({ apiBase, getSelectedId, install, use, remove 
       'mb-card-stats',
       `${translate('Plays')} ${formatCount(item.playCount)} · ${translate('Downloads')} ${formatCount(item.downloadCount)}`
     );
-    info.append(titleLink(item.slug, item.title), el('div', 'mb-card-author', `by ${item.authorName}`), stats);
+    info.append(
+      titleLink(item.slug, item.title),
+      el('div', 'mb-card-author', translate('mapByAuthor', { author: item.authorName })),
+      stats
+    );
     card.append(thumbnail(item.slug), info, primaryAction(item.slug, local, item.version));
     return card;
   }
@@ -290,7 +298,10 @@ export function createMapBrowser({ apiBase, getSelectedId, install, use, remove 
     const remote = getRemoteMapStates()[map.id];
     const card = el('div', 'mb-card');
     const info = el('div', 'mb-card-info');
-    info.append(titleLink(map.id, map.title), el('div', 'mb-card-author', `by ${map.author}`));
+    info.append(
+      titleLink(map.id, map.title),
+      el('div', 'mb-card-author', translate('mapByAuthor', { author: map.author }))
+    );
     if (remote && !remote.available) {
       info.append(el('div', 'mb-card-badge mb-badge-gone', translate('No longer shared')));
     } else if (remote?.version != null && remote.version > map.version) {

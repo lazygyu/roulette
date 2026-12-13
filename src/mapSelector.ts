@@ -19,7 +19,7 @@ import {
   setSelectedMapId,
 } from './communityMaps';
 import { stages } from './data/maps';
-import { translate } from './localization';
+import { localeChangeEvent, translate } from './localization';
 import { createMapBrowser } from './mapBrowser';
 import type { Roulette } from './roulette';
 
@@ -74,7 +74,7 @@ export function initMapSelector({ roulette, apiBase, onMapChange, toast, mapBrow
   function render() {
     const builtin = stages.map((stage, index) => option(`builtin:${index}`, translate(stage.title)));
     const downloaded = getDownloadedMaps().map((map) =>
-      option(`community:${map.id}`, `${map.title} (by ${map.author})`)
+      option(`community:${map.id}`, `${map.title} (${translate('mapByAuthor', { author: map.author })})`)
     );
     select!.replaceChildren();
     if (downloaded.length === 0) {
@@ -179,7 +179,11 @@ export function initMapSelector({ roulette, apiBase, onMapChange, toast, mapBrow
         apiBase,
         getSelectedId: () => select.value,
         // 처음 받는 맵은 바로 쓰고, 이미 받은 맵의 업데이트는 선택을 건드리지 않는다
-        install: (id) => installMap(id, getDownloadedMaps().some((m) => m.id === id)),
+        install: (id) =>
+          installMap(
+            id,
+            getDownloadedMaps().some((m) => m.id === id)
+          ),
         use: (id) => {
           if (!apply(`community:${id}`)) {
             render();
@@ -210,6 +214,13 @@ export function initMapSelector({ roulette, apiBase, onMapChange, toast, mapBrow
   } else {
     syncControls(roulette.getCurrentMap()?.id ?? DEFAULT_MAP_ID);
   }
+
+  document.addEventListener(localeChangeEvent, () => {
+    const selectedId = select.value;
+    render();
+    syncControls(selectedId);
+    browser?.refresh();
+  });
 
   // 맵 공유마당의 "마블룰렛에 설치"
   const params = new URLSearchParams(location.search);

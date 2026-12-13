@@ -1,56 +1,90 @@
-import { type TranslatedLanguages, type TranslationKeys, Translations } from './data/languages';
+import { type TranslatedLanguages, type TranslationKey, Translations } from './data/languages';
 
+export const localeChangeEvent = 'roulette:localechange';
+
+type LanguagePreference = TranslatedLanguages | 'auto';
+const preferenceKey = 'mbr_language';
 const defaultLocale: TranslatedLanguages = 'en';
-let locale: TranslatedLanguages | undefined;
+const supportedLocales = new Set(Object.keys(Translations));
+const translationKeys = new Set(Object.keys(Translations.en));
+let locale: TranslatedLanguages = defaultLocale;
 
-function getBrowserLocale() {
-  return navigator.language.split('-')[0];
+function isLocale(value: string | null): value is TranslatedLanguages {
+  return value !== null && supportedLocales.has(value);
 }
 
-function translateElement(element: Element) {
-  if (!(element instanceof HTMLElement) || !locale) return;
+function getBrowserLocale(): TranslatedLanguages {
+  const language = navigator.language.toLowerCase().split('-')[0];
+  return isLocale(language) ? language : defaultLocale;
+}
 
-  const prop = element.getAttribute('data-trans');
-
-  if (prop) {
-    const key = (element.getAttribute(prop) || '').trim();
-    if (key && key in Translations[locale]) {
-      element.setAttribute(prop, Translations[locale][key as TranslationKeys]);
-    }
-  } else {
-    const key = element.innerText.trim();
-    if (key && key in Translations[locale]) {
-      element.innerText = Translations[locale][key as TranslationKeys];
-    }
+function loadPreference(): LanguagePreference {
+  try {
+    const saved = localStorage.getItem(preferenceKey);
+    return isLocale(saved) ? saved : 'auto';
+  } catch {
+    return 'auto';
   }
 }
 
-function translatePage() {
-  document.querySelectorAll('[data-trans]').forEach(translateElement);
+function isTranslationKey(key: string): key is TranslationKey {
+  return translationKeys.has(key);
 }
 
-function setLocale(newLocale: string) {
-  if (newLocale === locale) return;
+function translateElement(element: Element) {
+  const attribute = element.getAttribute('data-trans');
+  const key =
+    element.getAttribute('data-trans-key') ??
+    (attribute ? element.getAttribute(attribute) : element.textContent)?.trim();
+  if (!key || !isTranslationKey(key)) return;
 
-  document.documentElement.lang = newLocale;
+  // Remember the original key when translating markup that only has data-trans.
+  element.setAttribute('data-trans-key', key);
+  const text = Translations[locale][key];
+  if (attribute) element.setAttribute(attribute, text);
+  else element.textContent = text;
+}
 
-  const newLocaleLower = newLocale.toLocaleLowerCase();
+export function bindTranslation(element: HTMLElement, key: TranslationKey, attribute = '') {
+  element.setAttribute('data-trans', attribute);
+  element.setAttribute('data-trans-key', key);
+  translateElement(element);
+}
 
-  locale = newLocaleLower in Translations ? (newLocaleLower as TranslatedLanguages) : defaultLocale;
-  translatePage();
+function applyPreference(preference: LanguagePreference) {
+  locale = preference === 'auto' ? getBrowserLocale() : preference;
+  document.documentElement.lang = locale;
+  document.querySelectorAll('[data-trans]').forEach(translateElement);
+  document.dispatchEvent(new Event(localeChangeEvent));
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  console.log('localization loaded');
-  const browserLocale = getBrowserLocale();
-  console.log('detected locale: ', browserLocale);
-  setLocale(browserLocale);
+  let preference = loadPreference();
+  const select = document.querySelector<HTMLSelectElement>('#sltLanguage');
+
+  if (select) {
+    select.value = preference;
+    select.addEventListener('change', () => {
+      preference = isLocale(select.value) ? select.value : 'auto';
+      try {
+        localStorage.setItem(preferenceKey, preference);
+      } catch {
+        // Apply the selection for this visit even when storage is unavailable.
+      }
+      applyPreference(preference);
+    });
+  }
+
+  window.addEventListener('languagechange', () => {
+    if (preference === 'auto') applyPreference(preference);
+  });
+  applyPreference(preference);
 });
 
-/** 요소가 아닌 문자열(confirm 등) 번역. 번역이 없으면 원문 */
-export function translate(key: string): string {
-  const table = Translations[locale ?? defaultLocale] as Record<string, string>;
-  return table[key] ?? key;
+export function translate(key: string, values?: Record<string, string | number>): string {
+  const text = isTranslationKey(key) ? Translations[locale][key] : key;
+  if (!values) return text;
+  return text.replace(/\{(\w+)\}/g, (placeholder, name) => values[name]?.toString() ?? placeholder);
 }
 
 (window as any).translateElement = translateElement;

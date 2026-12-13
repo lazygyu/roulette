@@ -457,9 +457,12 @@ div.copyright a {
 @media screen and (max-width: 750px) {
   #settings {
     bottom: 60px;
-    display: block;
+    display: flex;
+    flex-direction: column;
     min-width: 0;
     max-width: 100%;
+    max-height: calc(100vh - 60px - 1rem);
+    max-height: calc(100dvh - 60px - 1rem);
     width: calc(100% - 2rem);
     overflow: hidden;
     opacity: 1;
@@ -473,6 +476,7 @@ div.copyright a {
 
     .btn-toggle-settings {
       display: flex;
+      flex-shrink: 0;
       align-items: center;
       justify-content: center;
       gap: 6px;
@@ -486,8 +490,24 @@ div.copyright a {
       }
     }
 
-    .collapsible-rows.collapsed {
-      display: none;
+    div.right {
+      order: 0;
+      display: flex;
+      flex: 0 1 auto;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    div.left {
+      flex: none;
+    }
+
+    .collapsible-rows {
+      overflow-y: auto;
+
+      &.collapsed {
+        display: none;
+      }
     }
 
     textarea {

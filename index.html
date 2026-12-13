@@ -284,18 +284,6 @@
     // 무게(/n)도 날아가므로 원본인 이름 입력창에서 다시 채운다
     window.initMapSelector(getReady, simpleToast);
 
-    // const checkDonateButtonLoaded = () => {
-    //   const btn = document.querySelector('span.bmc-btn-text');
-    //   if (!btn) {
-    //     setTimeout(checkDonateButtonLoaded, 100);
-    //   } else {
-    //     console.log('donation button has been loaded');
-    //     btn.setAttribute('data-trans', '');
-    //     window.translateElement(btn);
-    //   }
-    // };
-    // setTimeout(checkDonateButtonLoaded, 100);
-
     const currentNotice = 9;
     const noticeKey = 'lastViewedNotification';
 
@@ -320,12 +308,9 @@
     function simpleToast(msg) {
       const toast = document.createElement('div');
       toast.classList.add('toast');
-      toast.innerHTML = msg;
-
-      if (window.translateElement) {
-        console.log('try to translate');
-        window.translateElement(toast);
-      }
+      toast.setAttribute('data-trans', '');
+      toast.textContent = msg;
+      window.translateElement(toast);
 
       document.body.appendChild(toast);
       setTimeout(() => {
@@ -352,6 +337,15 @@
       <i class="toggle-arrow">▲</i>
     </button>
     <div class="collapsible-rows collapsed">
+      <div class="row">
+        <label for="sltLanguage" data-trans>Language</label>
+        <select id="sltLanguage">
+          <option value="auto" data-trans>Auto</option>
+          <option value="ko" lang="ko">한국어</option>
+          <option value="ja" lang="ja">日本語</option>
+          <option value="en" lang="en">English</option>
+        </select>
+      </div>
       <div class="row">
         <label for='sltMap'>
           <i class="icon map"></i>
@@ -416,12 +410,12 @@
     <h3 data-trans>Enter names below</h3>
     <textarea id="in_names" placeholder="Input names separated by commas or line feed here" data-trans="placeholder">수박*2,키위*2,귤*2</textarea>
     <div class="actions">
-      <button id="btnNotice">
+      <button id="btnNotice" aria-label="Notice">
         <i class="icon megaphone"></i>
       </button>
-      <a href='https://marblerouletteshop.com' target='_blank' id="btnShop" class='btn' title='MarbleRoulette Shop'>
+      <a href='https://marblerouletteshop.com' target='_blank' id="btnShop" class='btn' title='Marble Roulette Shop' data-trans="title" data-trans-key="shopTitle">
         <i class="icon shop"></i>
-        <span>Shop</span>
+        <span data-trans>Shop</span>
       </a>
       <div class="sep"></div>
       <button id="btnShuffle">
@@ -453,7 +447,7 @@
     <button id="closeNotice" data-trans>Close</button>
   </div>
 </div>
-<div class="copyright">&copy; 2022-2026. 마블 룰렛™ by <a href="https://lazygyu.net" target="_blank">lazygyu</a> | <a href="https://marblerouletteshop.com/advertise" target="_blank">광고문의</a>
+<div class="copyright">&copy; 2022-2026. <span data-trans data-trans-key="productName">마블 룰렛™</span> by <a href="https://lazygyu.net" target="_blank">lazygyu</a> | <a href="https://marblerouletteshop.com/advertise" target="_blank" data-trans data-trans-key="Advertising inquiries">광고문의</a>
 </div>
 </body>
 </html>

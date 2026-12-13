@@ -1,4 +1,5 @@
 import { winnerAreaHeight } from './data/constants';
+import { translate } from './localization';
 import type { RoundAd } from './types/Ad.type';
 
 export type AdOverlayMode = 'preroll' | 'result';
@@ -125,7 +126,7 @@ function drawPreroll(
   ctx.fillStyle = '#ffffff';
   ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
   ctx.shadowBlur = provideSize * 0.18 * blurScale;
-  drawSpaced(ctx, '제공', cx, y + provideSize / 2, provideSize * 0.35);
+  drawSpaced(ctx, translate('Sponsored by'), cx, y + provideSize / 2, provideSize * 0.35);
   y += provideSize + gap;
 
   ctx.shadowBlur = sponsorSize * 0.3 * blurScale;
@@ -142,7 +143,7 @@ function drawPreroll(
 
   ctx.font = `${labelSize}px ${SANS}`;
   ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-  ctx.fillText('광고', cx, y + labelSize / 2);
+  ctx.fillText(translate('Advertisement'), cx, y + labelSize / 2);
 }
 
 function drawResult(
@@ -222,7 +223,7 @@ function drawResult(
   ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'bottom';
-  ctx.fillText('광고', RESULT_LABEL_INSET, bandY + bandH - RESULT_LABEL_INSET);
+  ctx.fillText(translate('Advertisement'), RESULT_LABEL_INSET, bandY + bandH - RESULT_LABEL_INSET);
 
   return { click: clickRect, close: drawCloseButton(ctx, bandW, bandY, h, elapsed) };
 }
