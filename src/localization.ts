@@ -51,10 +51,19 @@ export function bindTranslation(element: HTMLElement, key: TranslationKey, attri
   translateElement(element);
 }
 
+/** 하단 "언어: …" 표시. 자동이면 "자동", 아니면 고른 언어의 이름 */
+function updateLanguageLabel() {
+  const select = document.querySelector<HTMLSelectElement>('#sltLanguage');
+  const label = document.querySelector('#lblLanguage');
+  if (!select || !label) return;
+  label.textContent = select.selectedOptions[0]?.textContent ?? '';
+}
+
 function applyPreference(preference: LanguagePreference) {
   locale = preference === 'auto' ? getBrowserLocale() : preference;
   document.documentElement.lang = locale;
   document.querySelectorAll('[data-trans]').forEach(translateElement);
+  updateLanguageLabel();
   document.dispatchEvent(new Event(localeChangeEvent));
 }
 

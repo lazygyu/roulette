@@ -338,15 +338,6 @@
     </button>
     <div class="collapsible-rows collapsed">
       <div class="row">
-        <label for="sltLanguage" data-trans>Language</label>
-        <select id="sltLanguage">
-          <option value="auto" data-trans>Auto</option>
-          <option value="ko" lang="ko">한국어</option>
-          <option value="ja" lang="ja">日本語</option>
-          <option value="en" lang="en">English</option>
-        </select>
-      </div>
-      <div class="row">
         <label for='sltMap'>
           <i class="icon map"></i>
           <span data-trans>Map</span>
@@ -448,6 +439,16 @@
   </div>
 </div>
 <div class="copyright">&copy; 2022-2026. <span data-trans data-trans-key="productName">마블 룰렛™</span> by <a href="https://lazygyu.net" target="_blank">lazygyu</a> | <a href="https://marblerouletteshop.com/advertise" target="_blank" data-trans data-trans-key="Advertising inquiries">광고문의</a>
+  | <label class="lang-picker">
+    <span aria-hidden="true">🌐</span>
+    <span data-trans>Language</span>: <span id="lblLanguage">Auto</span>
+    <select id="sltLanguage" aria-label="Language" data-trans="aria-label" data-trans-key="Language">
+      <option value="auto" data-trans>Auto</option>
+      <option value="ko" lang="ko">한국어</option>
+      <option value="ja" lang="ja">日本語</option>
+      <option value="en" lang="en">English</option>
+    </select>
+  </label>
 </div>
 </body>
 </html>
