@@ -460,7 +460,6 @@ export class RouletteRenderer {
         this.ctx,
         camera.zoom * initialZoom,
         i >= firstIndex && i <= lastIndex,
-        false,
         this.getMarbleImage(marble.name),
         viewPort,
         this._theme
