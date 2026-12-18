@@ -1,5 +1,6 @@
 import { initialZoom } from './data/constants';
 import type { StageDef } from './data/maps';
+import type { Marble } from './marble';
 import type { RenderParameters } from './rouletteRenderer';
 import type { ColorTheme } from './types/ColorTheme';
 import type { MapEntityState } from './types/MapEntity.type';
@@ -13,6 +14,8 @@ const MINIMAP_SCALE = 4;
 /** 기본으로 보여주는 가로 범위 (공식 맵 크기). 맵 공유마당의 넓은 맵은 장애물이 있는 만큼 넓혀 보여준다 */
 const MINIMAP_MIN_X = 0;
 const MINIMAP_UNITS = 26;
+/** 미니맵 구슬을 나눠 칠하는 색 묶음 수 */
+const MARBLE_COLOR_GROUPS = 36;
 /** 미니맵은 좌측에 세로로 긴 스트립이다. 다른 HUD가 피해가려면 이 값이 필요하다 */
 export const MINIMAP_INSET = 10;
 export const MINIMAP_WIDTH = MINIMAP_UNITS * MINIMAP_SCALE;
@@ -192,17 +195,26 @@ export class Minimap implements UIObject {
     this.ctx.restore();
   }
 
-  private drawMarbles(params: RenderParameters) {
-    const { marbles } = params;
-    const viewPort = {
-      x: params.camera.x,
-      y: params.camera.y,
-      w: params.size.x,
-      h: params.size.y,
-      zoom: params.camera.zoom * initialZoom,
-    };
-    marbles.forEach((marble) => {
-      marble.render(this.ctx, 1, false, true, undefined, viewPort, params.theme);
+  /** 구슬마다 따로 칠하면 구슬 수만큼 느려지므로, 비슷한 색끼리 묶어 색마다 한 번만 칠한다 */
+  private drawMarbles({ marbles }: RenderParameters) {
+    const groups: Marble[][] = Array.from({ length: MARBLE_COLOR_GROUPS }, () => []);
+    const hueStep = 360 / MARBLE_COLOR_GROUPS;
+    for (const marble of marbles) {
+      groups[Math.floor(marble.hue / hueStep) % MARBLE_COLOR_GROUPS].push(marble);
+    }
+
+    groups.forEach((group, i) => {
+      if (group.length === 0) return;
+      this.ctx.fillStyle = `hsl(${(i + 0.5) * hueStep} 100% 70%)`;
+      this.ctx.beginPath();
+      for (const marble of group) {
+        // position 은 읽을 때마다 물리 엔진에 묻는다
+        const { x, y } = marble.position;
+        // 앞 구슬의 원과 선으로 이어지지 않게 시작점을 옮긴다
+        this.ctx.moveTo(x + marble.size, y);
+        this.ctx.arc(x, y, marble.size, 0, Math.PI * 2);
+      }
+      this.ctx.fill();
     });
   }
 }

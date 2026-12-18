@@ -120,7 +120,6 @@ export class Marble {
     ctx: CanvasRenderingContext2D,
     zoom: number,
     outline: boolean,
-    isMinimap: boolean = false,
     skin: CanvasImageSource | undefined,
     viewPort: { x: number; y: number; w: number; h: number; zoom: number },
     theme: ColorTheme
@@ -139,26 +138,17 @@ export class Marble {
       this.y + halfSize < viewPortTop ||
       this.y - halfSize > viewPortBottom
     );
-    if (!isMinimap && isOutsideView) {
+    if (isOutsideView) {
       return;
     }
     const transform = ctx.getTransform();
-    if (isMinimap) {
-      this._renderMinimap(ctx);
-    } else {
-      this._renderNormal(ctx, zoom, outline, skin);
-    }
+    this._renderNormal(ctx, zoom, outline, skin);
     ctx.setTransform(transform);
   }
 
-  private _renderMinimap(ctx: CanvasRenderingContext2D) {
-    ctx.fillStyle = this.color;
-    this._drawMarbleBody(ctx, true);
-  }
-
-  private _drawMarbleBody(ctx: CanvasRenderingContext2D, isMinimap: boolean) {
+  private _drawMarbleBody(ctx: CanvasRenderingContext2D) {
     ctx.beginPath();
-    ctx.arc(this.x, this.y, isMinimap ? this.size : this.size / 2, 0, Math.PI * 2);
+    ctx.arc(this.x, this.y, this.size / 2, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -176,7 +166,7 @@ export class Marble {
         ctx.drawImage(skin, -hs, -hs, hs * 2, hs * 2);
       });
     } else {
-      this._drawMarbleBody(ctx, false);
+      this._drawMarbleBody(ctx);
     }
 
     ctx.shadowColor = '';
